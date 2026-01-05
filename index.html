@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Binary & Hex Encoder/Decoder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.95em;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            font-family: 'Courier New', monospace;
+            resize: vertical;
+            min-height: 100px;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            background-color: white;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #7b85af 0%, hsl(271, 19%, 54%) 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .result-content {
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+            line-height: 1.6;
+            color: #333;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .info-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e3f2fd;
+            border-radius: 8px;
+            border-left: 4px solid #2196f3;
+        }
+
+        .info-box h3 {
+            color: #1976d2;
+            margin-bottom: 8px;
+            font-size: 1em;
+        }
+
+        .info-box p {
+            color: #555;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Message Encoder/Decoder</h1>
+        <p class="subtitle">Convert messages to Binary, Hex, or Decimal and back</p>
+
+        <form method="POST" action="/">
+            <div class="form-group">
+                <label for="message">Enter your message or encoded text:</label>
+                <textarea 
+                    id="message" 
+                    name="message" 
+                    placeholder="Type your message here or paste encoded text..."
+                    required>{{ input_value }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="action">Select operation:</label>
+                <select id="action" name="action">
+                    <option value="encode_binary" {% if selected_action == 'encode_binary' %}selected{% endif %}>
+                        📤 Encode to Binary
+                    </option>
+                    <option value="encode_hex" {% if selected_action == 'encode_hex' %}selected{% endif %}>
+                        📤 Encode to Hexadecimal
+                    </option>
+                    <option value="encode_decimal" {% if selected_action == 'encode_decimal' %}selected{% endif %}>
+                        📤 Encode to Decimal
+                    </option>
+                    <option value="decode_binary" {% if selected_action == 'decode_binary' %}selected{% endif %}>
+                        📥 Decode from Binary
+                    </option>
+                    <option value="decode_hex" {% if selected_action == 'decode_hex' %}selected{% endif %}>
+                        📥 Decode from Hexadecimal
+                    </option>
+                    <option value="decode_decimal" {% if selected_action == 'decode_decimal' %}selected{% endif %}>
+                        📥 Decode from Decimal
+                    </option>
+                </select>
+            </div>
+
+            <button type="submit">🚀 Convert</button>
+        </form>
+
+        {% if result %}
+        <div class="result-section">
+            <h2>Result:</h2>
+            <div class="result-content">{{ result }}</div>
+        </div>
+        {% endif %}
+
+        <div class="info-box">
+            <h3>💡 How to use:</h3>
+            <p>
+                <strong>Encoding:</strong> Type your plain text message and select an encode option.<br>
+                <strong>Decoding:</strong> Paste your encoded text (with spaces between codes) and select the matching decode option.
+            </p>
+        </div>
+    </div>
+</body>
+</html>
